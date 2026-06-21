@@ -1,0 +1,38 @@
+name: Otomatisasi Preprocessing MSML
+
+# Action ini akan jalan otomatis kalau ada perubahan di file raw_data.csv
+on:
+  push:
+    paths:
+      - 'raw_data.csv'
+  workflow_dispatch: # Tombol manual di GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Kode dari Repo
+        uses: actions/checkout@v3
+
+      - name: Setup Python 3.12.7
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12.7'
+
+      - name: Install Library yang Dibutuhkan
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas scikit-learn
+
+      - name: Jalankan Script Preprocessing
+        run: python automate_preprocessing.py
+
+      - name: Commit dan Push Hasil Data Bersih
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action Bot"
+          git add dataset_preprocessing.csv
+          # Kalau ada perubahan data, dia akan commit. Kalau ngak ada, dia skip.
+          git commit -m "Auto-update: Generate dataset_preprocessing.csv" || echo "Tidak ada perubahan data"
+          git push
